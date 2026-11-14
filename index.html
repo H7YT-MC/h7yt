@@ -1,67 +1,509 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工事中 | このサイトは工事中です</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #fdf6e3;
-      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-      color: #333;
-      text-align: center;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-    .icon {
-      font-size: 80px;
-      animation: swing 1.5s ease-in-out infinite;
-      transform-origin: bottom center;
-    }
-    @keyframes swing {
-      0%, 100% { transform: rotate(-10deg); }
-      50% { transform: rotate(10deg); }
-    }
-    h1 {
-      font-size: 2rem;
-      margin: 20px 0 10px;
-      color: #e67e22;
-    }
-    p {
-      font-size: 1rem;
-      line-height: 1.8;
-      margin: 5px 0;
-    }
-    .stripe {
-      width: 280px;
-      height: 14px;
-      margin-top: 30px;
-      background: repeating-linear-gradient(
-        -45deg,
-        #f1c40f 0 14px,
-        #2c3e50 14px 28px
-      );
-      border-radius: 4px;
-    }
-    .small {
-      font-size: 0.85rem;
-      color: #888;
-      margin-top: 20px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H7YT公式サイト</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=VT323&display=swap" rel="stylesheet">
+
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+    <style>
+        /* グローバルリセット */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'VT323', 'DotGothic16', monospace, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* メインコンテナ */
+        .mctiers-container {
+            display: table;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+        }
+
+        /* 【PC版：左サイドバー】 */
+        .player-sidebar {
+            display: table-cell;
+            width: 40%;
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+            vertical-align: middle;
+            text-align: center;
+            padding: 60px 40px;
+            position: relative;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .avatar-glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #ada5fa;
+            border-radius: 50%;
+            filter: blur(45px);
+            opacity: 0.15;
+            top: 50%;
+            left: 50%;
+            margin-top: -100px;
+            margin-left: -100px;
+            z-index: 1;
+        }
+
+        .player-avatar {
+            width: 190px;
+            height: 190px;
+            object-fit: contain;
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 12px 24px rgba(173, 165, 250, 0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .mctiers-container:hover .player-avatar {
+            transform: translateY(-6px) scale(1.03);
+        }
+
+        .player-name {
+            font-size: 36px;
+            font-weight: 800;
+            margin-top: 24px;
+            position: relative;
+            z-index: 2;
+            letter-spacing: 1px;
+        }
+
+        /* 【PC版：右メインコンテンツ】 */
+        .content-main {
+            display: table-cell;
+            width: 60%;
+            padding: 50px 45px;
+            vertical-align: top;
+        }
+
+        .section-title {
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .tier-row {
+            display: table;
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px 24px;
+            margin-bottom: 16px;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .tier-row:hover {
+            border-color: #ada5fa;
+            background: #ffffff;
+            box-shadow: 0 6px 16px rgba(173, 165, 250, 0.1);
+        }
+
+        .tier-badge-cell {
+            display: table-cell;
+            width: 120px;
+            vertical-align: middle;
+        }
+
+        .tier-badge {
+            display: inline-block;
+            background: #ada5fa;
+            color: #ffffff;
+            font-weight: 900;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(173, 165, 250, 0.35);
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .tier-badge.info {
+            background: #e2e8f0;
+            color: #475569;
+            box-shadow: none;
+        }
+
+        .tier-info-cell {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 15px;
+        }
+
+        .tier-label {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: 0.5px;
+        }
+
+        .tier-value {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+            word-break: break-all;
+        }
+
+        .embed-container {
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .embed-frame {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            display: block;
+        }
+
+        /* SNSメニュー */
+        .sns-menu-wrapper {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .sns-toggle-btn {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+            background: #ada5fa;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(173, 165, 250, 0.3);
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .sns-toggle-btn:hover {
+            background: #9488f0;
+            transform: translateY(-2px);
+        }
+
+        .sns-toggle-btn .arrow {
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .sns-toggle-btn[aria-expanded="true"] .arrow {
+            transform: rotate(180deg);
+        }
+
+        .sns-menu {
+            display: none;
+            margin-top: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .sns-menu.is-open {
+            display: block;
+        }
+
+        .sns-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-size: 18px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.2s;
+        }
+
+        .sns-menu a:last-child {
+            border-bottom: none;
+        }
+
+        .sns-menu a:hover {
+            background: #f8fafc;
+        }
+
+        .sns-menu .sns-tag {
+            display: inline-block;
+            min-width: 40px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* 入口のreCAPTCHAゲート */
+        .gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            padding: 20px;
+        }
+
+        .gate.is-hidden {
+            display: none;
+        }
+
+        .gate-box {
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .gate-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .gate-text {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        .gate-recaptcha {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* 認証前はサイト本体を隠す */
+        body.locked .site-content {
+            display: none;
+        }
+
+        /* 【スマホ版：幅768px以下】 */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .mctiers-container {
+                display: block;
+                border-radius: 20px;
+            }
+
+            .player-sidebar {
+                display: block;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 40px 20px;
+            }
+
+            .player-avatar {
+                width: 150px;
+                height: 150px;
+            }
+
+            .content-main {
+                display: block;
+                width: 100%;
+                padding: 30px 20px;
+            }
+
+            .tier-row {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                padding: 16px;
+            }
+
+            .tier-badge-cell {
+                display: block;
+                width: fit-content;
+            }
+
+            .tier-info-cell {
+                display: block;
+                padding-left: 0;
+            }
+        }
+    </style>
 </head>
-<body>
-  <div class="icon">🚧</div>
-  <h1>このサイトは工事中です！</h1>
-  <p>ただいま準備を進めております。</p>
-  <p>しばらくお待ちください。</p>
-  <div class="stripe"></div>
-  <p class="small">© 2026 Your Site Name. All rights reserved.</p>
+<body class="locked">
+
+    <!-- 入口のreCAPTCHAゲート -->
+    <div class="gate" id="gate">
+        <div class="gate-box">
+            <div class="gate-title">H7YT公式サイト</div>
+            <div class="gate-text">アクセスするには認証してください</div>
+            <div class="gate-recaptcha">
+                <div class="g-recaptcha"
+                     data-sitekey="6LcomjEtAAAAANLJ-ONpWDWEwvn0VesA1HDFpPTH"
+                     data-callback="onRecaptchaSuccess"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- サイト本体 -->
+    <div class="site-content">
+        <div class="mctiers-container">
+            <div class="player-sidebar">
+                <div class="avatar-glow"></div>
+                <img class="player-avatar" src="https://render.crafty.gg/3d/bust/2bdda252-7dc3-45d6-b42a-695a6021364f" alt="H7YTのスキン">
+                <h1 class="player-name">H7YT</h1>
+            </div>
+
+            <div class="content-main">
+                <div class="section-title">H7YT公式サイト</div>
+
+                <div class="tier-list">
+                    <div class="tier-row">
+                        <div class="tier-badge-cell">
+                            <span class="tier-badge">TIERについて</span>
+                        </div>
+                        <div class="tier-info-cell">
+                            <div class="tier-label">MCTIER</div>
+                            <div class="tier-value">ランクはないけどね</div>
+                        </div>
+                    </div>
+
+                    <!-- SNSメニュー -->
+                    <div class="sns-menu-wrapper">
+                        <button type="button" class="sns-toggle-btn" id="snsToggle" aria-expanded="false" aria-controls="snsMenu">
+                            SNS
+                            <span class="arrow">▼</span>
+                        </button>
+
+                        <div class="sns-menu" id="snsMenu" role="menu">
+                            <a href="https://x.com/CPMPLAYER17243" target="_blank" rel="noopener noreferrer" role="menuitem">
+                                <span class="sns-tag">X</span>
+                                X (Twitter)
+                            </a>
+                            <a href="https://www.youtube.com/@Rfish-h7yt" target="_blank" rel="noopener noreferrer" role="menuitem">
+                                <span class="sns-tag">YT</span>
+                                YouTube
+                            </a>
+                            <a href="https://discord.gg/b3TrZYJD6y" target="_blank" rel="noopener noreferrer" role="menuitem">
+                                <span class="sns-tag">DC</span>
+                                Discord
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="embed-container">
+                        <iframe id="auto-iframe" class="embed-frame" src="https://eurbiuoawubirowbuioruwioruwioqruioawubviwoabioarpjmuioavuw.pages.dev/" title="埋め込みコンテンツ" scrolling="no"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="width: 100%; max-width: 960px; margin: 30px auto 0 auto; text-align: center; clear: both;">
+            <img src="https://yt3.ggpht.com/KWG8DL0gipVmBzYEsyCCJ7BdEiV2dg5l8_qMT734xQCdgkrlyIFPlY6qTsjj66pczRcOGg-bHgPB=s1600-rw-nd-v1" alt="The administrator is making corrections." style="max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+        </div>
+    </div>
+
+    <script>
+        // reCAPTCHA成功時に呼ばれる（グローバルに置く必要あり）
+        function onRecaptchaSuccess() {
+            document.getElementById('gate').classList.add('is-hidden');
+            document.body.classList.remove('locked');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // iframeの高さ自動調整
+            const iframe = document.getElementById('auto-iframe');
+            iframe.addEventListener('load', () => {
+                try {
+                    const height = iframe.contentWindow.document.documentElement.scrollHeight;
+                    iframe.style.height = height + 'px';
+                } catch (e) {
+                    console.log("自動調整に失敗しました。デフォルトの高さで表示します。");
+                    iframe.style.height = "800px";
+                    iframe.setAttribute('scrolling', 'auto');
+                }
+            });
+
+            // SNSメニュー
+            const snsToggle = document.getElementById('snsToggle');
+            const snsMenu = document.getElementById('snsMenu');
+
+            function openSnsMenu() {
+                snsMenu.classList.add('is-open');
+                snsToggle.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeSnsMenu() {
+                snsMenu.classList.remove('is-open');
+                snsToggle.setAttribute('aria-expanded', 'false');
+            }
+
+            snsToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (snsMenu.classList.contains('is-open')) {
+                    closeSnsMenu();
+                } else {
+                    openSnsMenu();
+                }
+            });
+
+            // メニュー外をクリックしたら閉じる
+            document.addEventListener('click', (e) => {
+                if (!snsMenu.contains(e.target) && e.target !== snsToggle) {
+                    closeSnsMenu();
+                }
+            });
+
+            // Escキーで閉じる
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSnsMenu();
+                }
+            });
+        });
+    </script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "48cde7f380b243e0964f308429e10249"}'></script><!-- Cloudflare Pages Analytics -->
 </body>
 </html>
