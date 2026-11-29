@@ -699,3 +699,189 @@
                 X (Twitter)
             </a>
             <a href="https://discord.gg/b3TrZYJD6y" target="_blank" rel="noopener noreferrer" class="sns-link">
+                <span class="sns-tag">DC</span>
+                Discord
+            </a>
+        </div>
+    </div>
+
+    <!-- ログインポップアップ -->
+    <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" aria-hidden="true">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="loginClose" aria-label="閉じる">×</button>
+            <div class="modal-title" id="loginModalTitle">ログイン</div>
+
+            <a href="/api/auth/google/start" class="login-btn">Googleでログイン</a>
+
+            <div class="auth-divider">またはメールアドレスで</div>
+
+            <form id="loginForm" class="auth-form is-active">
+                <input type="email" name="email" placeholder="メールアドレス" required>
+                <input type="password" name="password" placeholder="パスワード" required>
+                <button type="submit">ログイン</button>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+                <input type="text" name="name" placeholder="表示名">
+                <input type="email" name="email" placeholder="メールアドレス" required>
+                <input type="password" name="password" placeholder="パスワード（8文字以上）" required>
+                <button type="submit">新規登録</button>
+            </form>
+
+            <button type="button" class="auth-switch" id="authSwitch">新規登録はこちら</button>
+            <div class="auth-error" id="authError"></div>
+        </div>
+    </div>
+
+    <script>
+        // reCAPTCHA成功時に呼ばれる（グローバルに置く必要あり）
+        function onRecaptchaSuccess() {
+            document.getElementById('gate').classList.add('is-hidden');
+            document.body.classList.remove('locked');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // iframeの高さ自動調整
+            const iframe = document.getElementById('auto-iframe');
+            iframe.addEventListener('load', () => {
+                try {
+                    const height = iframe.contentWindow.document.documentElement.scrollHeight;
+                    iframe.style.height = height + 'px';
+                } catch (e) {
+                    console.log("自動調整に失敗しました。デフォルトの高さで表示します。");
+                    iframe.style.height = "800px";
+                    iframe.setAttribute('scrolling', 'auto');
+                }
+            });
+
+            // ---- SNSポップアップ ----
+            const snsToggle = document.getElementById('snsToggle');
+            const snsModal = document.getElementById('snsModal');
+            const snsClose = document.getElementById('snsClose');
+
+            function openSns() {
+                snsModal.classList.add('is-open');
+                snsModal.setAttribute('aria-hidden', 'false');
+                snsClose.focus();
+            }
+
+            function closeSns() {
+                snsModal.classList.remove('is-open');
+                snsModal.setAttribute('aria-hidden', 'true');
+                snsToggle.focus();
+            }
+
+            snsToggle.addEventListener('click', openSns);
+            snsClose.addEventListener('click', closeSns);
+            snsModal.addEventListener('click', (e) => {
+                if (e.target === snsModal) closeSns();
+            });
+
+            // ---- ログインポップアップ ----
+            const loginModal = document.getElementById('loginModal');
+            const loginClose = document.getElementById('loginClose');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const authSwitch = document.getElementById('authSwitch');
+            const authError = document.getElementById('authError');
+
+            function openLogin() {
+                authError.textContent = '';
+                loginModal.classList.add('is-open');
+                loginModal.setAttribute('aria-hidden', 'false');
+            }
+
+            function closeLogin() {
+                loginModal.classList.remove('is-open');
+                loginModal.setAttribute('aria-hidden', 'true');
+            }
+
+            loginClose.addEventListener('click', closeLogin);
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) closeLogin();
+            });
+
+            // ログイン ↔ 新規登録の切り替え
+            authSwitch.addEventListener('click', () => {
+                const isLogin = loginForm.classList.contains('is-active');
+                loginForm.classList.toggle('is-active', !isLogin);
+                registerForm.classList.toggle('is-active', isLogin);
+                authSwitch.textContent = isLogin ? 'ログインはこちら' : '新規登録はこちら';
+                authError.textContent = '';
+            });
+
+            // Escキーで閉じる
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (snsModal.classList.contains('is-open')) closeSns();
+                if (loginModal.classList.contains('is-open')) closeLogin();
+            });
+
+            // ---- メールログイン・新規登録 ----
+            async function postJson(url, data) {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                let body = {};
+                try { body = await res.json(); } catch (e) {}
+                return { ok: res.ok, body };
+            }
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const { ok, body } = await postJson('/api/auth/login', Object.fromEntries(new FormData(loginForm)));
+                if (ok) location.reload();
+                else authError.textContent = body.error || 'ログインに失敗しました';
+            });
+
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const { ok, body } = await postJson('/api/auth/register', Object.fromEntries(new FormData(registerForm)));
+                if (ok) location.reload();
+                else authError.textContent = body.error || '登録に失敗しました';
+            });
+
+            // ---- 右上のボタン表示（ログイン状態で切り替え） ----
+            const authArea = document.getElementById('authArea');
+
+            function renderAuth(user) {
+                authArea.textContent = '';
+
+                if (user) {
+                    const name = document.createElement('span');
+                    name.className = 'auth-name';
+                    name.textContent = user.name + ' さん';
+
+                    const logout = document.createElement('button');
+                    logout.type = 'button';
+                    logout.className = 'glass-btn ghost';
+                    logout.textContent = 'ログアウト';
+                    logout.addEventListener('click', async () => {
+                        await fetch('/api/auth/logout', { method: 'POST' });
+                        location.reload();
+                    });
+
+                    authArea.append(name, logout);
+                } else {
+                    const login = document.createElement('button');
+                    login.type = 'button';
+                    login.className = 'glass-btn';
+                    login.textContent = 'ログイン';
+                    login.addEventListener('click', openLogin);
+
+                    authArea.append(login);
+                }
+            }
+
+            // Functionsが未デプロイでも表示は崩れないように、失敗時はログアウト扱いにする
+            fetch('/api/auth/me')
+                .then((r) => (r.ok ? r.json() : { user: null }))
+                .catch(() => ({ user: null }))
+                .then(({ user }) => renderAuth(user));
+        });
+    </script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "48cde7f380b243e0964f308429e10249"}'></script><!-- Cloudflare Pages Analytics -->
+</body>
+</html>
