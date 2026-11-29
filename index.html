@@ -12,7 +12,17 @@
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <style>
-        /* グローバルリセット */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.14);
+            --glass-bg-strong: rgba(255, 255, 255, 0.28);
+            --glass-border: rgba(255, 255, 255, 0.45);
+            --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.18);
+            --accent: #7c6df5;
+            --accent-soft: rgba(124, 109, 245, 0.35);
+            --text: #1e1b4b;
+            --text-sub: #4b5572;
+        }
+
         *, *::before, *::after {
             margin: 0;
             padding: 0;
@@ -20,22 +30,93 @@
             font-family: 'VT323', 'DotGothic16', monospace, sans-serif;
         }
 
-        body {
-            background-color: #f8fafc;
-            color: #0f172a;
-            min-height: 100vh;
-            padding: 40px 20px;
+        html, body {
+            min-height: 100%;
         }
 
-        /* 上部バー（右上にログインボタン） */
+        body {
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #dfe6ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 背景の光の玉（ガラスの透け感を出すため） */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            z-index: -1;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        body::before {
+            background: #a78bfa;
+            top: -140px;
+            left: -120px;
+        }
+
+        body::after {
+            background: #67e8f9;
+            bottom: -160px;
+            right: -120px;
+        }
+
+        .blob-3 {
+            position: fixed;
+            z-index: -1;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            background: #f9a8d4;
+            filter: blur(90px);
+            opacity: 0.7;
+            top: 40%;
+            left: 45%;
+            pointer-events: none;
+        }
+
+        /* ガラスの共通スタイル */
+        .glass {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                var(--glass-shadow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ガラス表面のツヤ */
+        .glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 45%);
+            pointer-events: none;
+        }
+
+        /* 上部バー */
         .topbar {
             width: 100%;
             max-width: 960px;
-            margin: 0 auto 16px auto;
+            margin: 0 auto 20px auto;
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            min-height: 44px;
+            min-height: 48px;
         }
 
         .auth-area {
@@ -45,72 +126,78 @@
         }
 
         .auth-name {
-            font-size: 18px;
-            color: #1e293b;
+            font-size: 20px;
+            color: var(--text);
+            padding: 0 6px;
         }
 
-        .auth-btn {
-            padding: 10px 20px;
-            background: #ada5fa;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            font-size: 18px;
+        .glass-btn {
+            padding: 10px 22px;
+            font-size: 20px;
             letter-spacing: 1px;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(167, 139, 250, 0.95), rgba(124, 109, 245, 0.9));
+            box-shadow:
+                0 6px 18px rgba(124, 109, 245, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
             cursor: pointer;
-            box-shadow: 0 6px 14px rgba(173, 165, 250, 0.3);
-            transition: background 0.2s, transform 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
         }
 
-        .auth-btn:hover {
-            background: #9488f0;
+        .glass-btn:hover {
             transform: translateY(-2px);
+            box-shadow:
+                0 10px 24px rgba(124, 109, 245, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            filter: brightness(1.05);
         }
 
-        .auth-btn.ghost {
-            background: #e2e8f0;
-            color: #475569;
-            box-shadow: none;
+        .glass-btn.ghost {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
 
         /* メインコンテナ */
-        .mctiers-container {
-            display: table;
+        .main-wrap {
             width: 100%;
             max-width: 960px;
             margin: 0 auto;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+            display: flex;
+            border-radius: 32px;
         }
 
-        /* 【PC版：左サイドバー】 */
+        .mctiers-container {
+            display: flex;
+            width: 100%;
+            min-height: 420px;
+        }
+
+        /* 左：スキン */
         .player-sidebar {
-            display: table-cell;
-            width: 40%;
-            background: linear-gradient(135deg, #ffffff, #f1f5f9);
-            vertical-align: middle;
-            text-align: center;
-            padding: 60px 40px;
-            position: relative;
-            border-right: 1px solid #e2e8f0;
+            flex: 0 0 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 30px;
+            border-right: 1px solid rgba(255, 255, 255, 0.35);
         }
 
         .avatar-glow {
             position: absolute;
-            width: 200px;
-            height: 200px;
-            background: #ada5fa;
+            width: 220px;
+            height: 220px;
+            background: #c4b5fd;
             border-radius: 50%;
-            filter: blur(45px);
-            opacity: 0.15;
+            filter: blur(60px);
+            opacity: 0.5;
             top: 50%;
             left: 50%;
-            margin-top: -100px;
-            margin-left: -100px;
-            z-index: 1;
+            transform: translate(-50%, -50%);
+            z-index: 0;
         }
 
         .player-avatar {
@@ -118,8 +205,8 @@
             height: 190px;
             object-fit: contain;
             position: relative;
-            z-index: 2;
-            filter: drop-shadow(0 12px 24px rgba(173, 165, 250, 0.3));
+            z-index: 1;
+            filter: drop-shadow(0 14px 24px rgba(124, 109, 245, 0.35));
             transition: transform 0.3s ease;
         }
 
@@ -128,132 +215,101 @@
         }
 
         .player-name {
-            font-size: 36px;
+            font-size: 40px;
             font-weight: 800;
-            margin-top: 24px;
+            margin-top: 22px;
             position: relative;
-            z-index: 2;
+            z-index: 1;
             letter-spacing: 1px;
+            color: var(--text);
         }
 
-        /* 【PC版：右メインコンテンツ】 */
+        /* 右：コンテンツ */
         .content-main {
-            display: table-cell;
-            width: 60%;
+            flex: 1;
             padding: 50px 45px;
-            vertical-align: top;
         }
 
         .section-title {
             font-size: 18px;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: #64748b;
+            color: var(--text-sub);
             font-weight: 700;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .tier-row {
-            display: table;
-            width: 100%;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 22px;
             margin-bottom: 16px;
-            transition: all 0.25s ease;
-            text-decoration: none;
-            color: inherit;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transition: background 0.25s, transform 0.25s;
         }
 
         .tier-row:hover {
-            border-color: #ada5fa;
-            background: #ffffff;
-            box-shadow: 0 6px 16px rgba(173, 165, 250, 0.1);
-        }
-
-        .tier-badge-cell {
-            display: table-cell;
-            width: 120px;
-            vertical-align: middle;
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-2px);
         }
 
         .tier-badge {
             display: inline-block;
-            background: #ada5fa;
+            background: linear-gradient(180deg, #a78bfa, #7c6df5);
             color: #ffffff;
             font-weight: 900;
             padding: 6px 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 14px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(173, 165, 250, 0.35);
             letter-spacing: 0.5px;
-            width: 100%;
-        }
-
-        .tier-info-cell {
-            display: table-cell;
-            vertical-align: middle;
-            padding-left: 15px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(124, 109, 245, 0.35);
         }
 
         .tier-label {
             font-size: 18px;
             font-weight: 700;
-            color: #1e293b;
+            color: var(--text);
             letter-spacing: 0.5px;
         }
 
         .tier-value {
             font-size: 14px;
-            color: #64748b;
+            color: var(--text-sub);
             margin-top: 4px;
             letter-spacing: 0.5px;
-            word-break: break-all;
+        }
+
+        .sns-toggle-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+            border-radius: 20px;
         }
 
         .embed-container {
-            margin-top: 30px;
+            margin-top: 24px;
             width: 100%;
         }
 
         .embed-frame {
             width: 100%;
             height: 500px;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            background-color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 22px;
+            background-color: rgba(255, 255, 255, 0.55);
             display: block;
         }
 
-        /* SNSボタン */
-        .sns-toggle-btn {
-            display: flex;
-            width: 100%;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: #ada5fa;
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            border: none;
-            border-radius: 14px;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(173, 165, 250, 0.3);
-            transition: background 0.2s, transform 0.2s;
-            margin-bottom: 16px;
-        }
-
-        .sns-toggle-btn:hover {
-            background: #9488f0;
-            transform: translateY(-2px);
-        }
-
-        /* SNSポップアップ / ログインポップアップ 共通 */
+        /* モーダル（SNS・ログイン共通） */
         .modal {
             position: fixed;
             inset: 0;
@@ -262,7 +318,9 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(30, 27, 75, 0.25);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
         }
 
         .modal.is-open {
@@ -276,16 +334,21 @@
             max-height: 90vh;
             overflow-y: auto;
             padding: 32px 28px;
-            background: #ffffff;
-            border-radius: 24px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
-            animation: modalPop 0.2s ease;
+            background: rgba(255, 255, 255, 0.45);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            backdrop-filter: blur(30px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 30px;
+            box-shadow:
+                0 24px 60px rgba(31, 38, 135, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            animation: modalPop 0.25s ease;
         }
 
         @keyframes modalPop {
             from {
                 opacity: 0;
-                transform: scale(0.95) translateY(10px);
+                transform: scale(0.94) translateY(12px);
             }
             to {
                 opacity: 1;
@@ -294,24 +357,26 @@
         }
 
         .modal-title {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: 700;
-            color: #1e293b;
+            color: var(--text);
             text-align: center;
             margin-bottom: 20px;
         }
 
         .modal-close {
             position: absolute;
-            top: 10px;
-            right: 14px;
-            background: none;
-            border: none;
-            font-size: 28px;
-            color: #64748b;
+            top: 12px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 22px;
+            color: var(--text-sub);
             cursor: pointer;
             line-height: 1;
-            padding: 4px 8px;
         }
 
         .sns-link {
@@ -320,13 +385,13 @@
             gap: 12px;
             padding: 14px 18px;
             margin-bottom: 12px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            color: #1e293b;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 18px;
+            color: var(--text);
             text-decoration: none;
             font-size: 18px;
-            transition: all 0.2s;
+            transition: background 0.2s, transform 0.2s;
         }
 
         .sns-link:last-child {
@@ -334,18 +399,17 @@
         }
 
         .sns-link:hover {
-            border-color: #ada5fa;
-            background: #ffffff;
-            box-shadow: 0 6px 16px rgba(173, 165, 250, 0.15);
+            background: rgba(255, 255, 255, 0.7);
+            transform: translateY(-2px);
         }
 
         .sns-tag {
             display: inline-block;
-            min-width: 40px;
+            min-width: 44px;
             padding: 4px 8px;
-            border-radius: 6px;
-            background: #e2e8f0;
-            color: #475569;
+            border-radius: 8px;
+            background: rgba(124, 109, 245, 0.2);
+            color: var(--accent);
             font-size: 14px;
             text-align: center;
             font-weight: 700;
@@ -356,26 +420,23 @@
             display: block;
             margin: 10px 0;
             padding: 14px;
-            border-radius: 12px;
-            color: #ffffff;
+            border-radius: 18px;
+            color: var(--text);
             text-decoration: none;
             font-size: 18px;
             text-align: center;
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: background 0.2s;
         }
 
-        .login-btn.discord {
-            background: #5865F2;
-        }
-
-        .login-btn.google {
-            background: #ffffff;
-            color: #1e293b;
-            border: 1px solid #e2e8f0;
+        .login-btn:hover {
+            background: rgba(255, 255, 255, 0.85);
         }
 
         .auth-divider {
             text-align: center;
-            color: #94a3b8;
+            color: var(--text-sub);
             font-size: 14px;
             margin: 18px 0 10px;
         }
@@ -392,22 +453,31 @@
             display: block;
             width: 100%;
             margin: 8px 0;
-            padding: 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.5);
             font-size: 16px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .auth-form input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         .auth-form button[type="submit"] {
             width: 100%;
-            margin-top: 6px;
+            margin-top: 8px;
             padding: 12px;
             border: none;
-            border-radius: 10px;
-            background: #ada5fa;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #a78bfa, #7c6df5);
             color: #ffffff;
-            font-size: 16px;
+            font-size: 18px;
             cursor: pointer;
+            box-shadow: 0 6px 18px rgba(124, 109, 245, 0.35);
         }
 
         .auth-switch {
@@ -415,7 +485,7 @@
             margin: 14px auto 0;
             background: none;
             border: none;
-            color: #64748b;
+            color: var(--text-sub);
             text-decoration: underline;
             cursor: pointer;
             font-size: 14px;
@@ -429,7 +499,7 @@
             text-align: center;
         }
 
-        /* 入口のreCAPTCHAゲート */
+        /* reCAPTCHAゲート */
         .gate {
             position: fixed;
             inset: 0;
@@ -437,8 +507,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f8fafc;
             padding: 20px;
+            background: rgba(223, 230, 255, 0.6);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
         }
 
         .gate.is-hidden {
@@ -447,25 +519,29 @@
 
         .gate-box {
             text-align: center;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 24px;
             padding: 40px 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
             max-width: 420px;
             width: 100%;
+            background: rgba(255, 255, 255, 0.45);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            backdrop-filter: blur(30px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 30px;
+            box-shadow:
+                0 24px 60px rgba(31, 38, 135, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
         }
 
         .gate-title {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 700;
             margin-bottom: 10px;
-            color: #1e293b;
+            color: var(--text);
         }
 
         .gate-text {
             font-size: 16px;
-            color: #64748b;
+            color: var(--text-sub);
             margin-bottom: 24px;
         }
 
@@ -479,22 +555,39 @@
             display: none;
         }
 
-        /* 【スマホ版：幅768px以下】 */
+        /* 下部の画像 */
+        .bottom-banner {
+            width: 100%;
+            max-width: 960px;
+            margin: 30px auto 0 auto;
+            text-align: center;
+        }
+
+        .bottom-banner img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(31, 38, 135, 0.12);
+        }
+
+        /* スマホ版 */
         @media screen and (max-width: 768px) {
             body {
                 padding: 16px;
             }
 
             .mctiers-container {
-                display: block;
-                border-radius: 20px;
+                flex-direction: column;
             }
 
             .player-sidebar {
-                display: block;
+                flex: none;
                 width: 100%;
                 border-right: none;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.35);
                 padding: 40px 20px;
             }
 
@@ -504,33 +597,33 @@
             }
 
             .content-main {
-                display: block;
-                width: 100%;
                 padding: 30px 20px;
             }
 
             .tier-row {
-                display: flex;
                 flex-direction: column;
+                align-items: flex-start;
                 gap: 10px;
-                padding: 16px;
             }
 
-            .tier-badge-cell {
-                display: block;
-                width: fit-content;
+            .sns-toggle-btn {
+                font-size: 20px;
             }
+        }
 
-            .tier-info-cell {
-                display: block;
-                padding-left: 0;
+        /* ガラス効果が使えないブラウザでも読めるように */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass,
+            .modal-box,
+            .gate-box {
+                background: rgba(255, 255, 255, 0.9);
             }
         }
     </style>
 </head>
 <body class="locked">
 
-    <!-- 入口のreCAPTCHAゲート -->
+    <!-- reCAPTCHAゲート -->
     <div class="gate" id="gate">
         <div class="gate-box">
             <div class="gate-title">H7YT公式サイト</div>
@@ -543,36 +636,35 @@
         </div>
     </div>
 
+    <div class="blob-3"></div>
+
     <!-- サイト本体 -->
     <div class="site-content">
 
-        <!-- 右上のログインエリア -->
         <div class="topbar">
             <div class="auth-area" id="authArea"></div>
         </div>
 
-        <div class="mctiers-container">
-            <div class="player-sidebar">
-                <div class="avatar-glow"></div>
-                <img class="player-avatar" src="https://render.crafty.gg/3d/bust/2bdda252-7dc3-45d6-b42a-695a6021364f" alt="H7YTのスキン">
-                <h1 class="player-name">H7YT</h1>
-            </div>
+        <div class="main-wrap glass">
+            <div class="mctiers-container">
+                <div class="player-sidebar">
+                    <div class="avatar-glow"></div>
+                    <img class="player-avatar" src="https://render.crafty.gg/3d/bust/2bdda252-7dc3-45d6-b42a-695a6021364f" alt="H7YTのスキン">
+                    <h1 class="player-name">H7YT</h1>
+                </div>
 
-            <div class="content-main">
-                <div class="section-title">H7YT公式サイト</div>
+                <div class="content-main">
+                    <div class="section-title">H7YT公式サイト</div>
 
-                <div class="tier-list">
                     <div class="tier-row">
-                        <div class="tier-badge-cell">
-                            <span class="tier-badge">TIERについて</span>
-                        </div>
-                        <div class="tier-info-cell">
+                        <span class="tier-badge">TIERについて</span>
+                        <div>
                             <div class="tier-label">MCTIER</div>
                             <div class="tier-value">ランクはないけどね</div>
                         </div>
                     </div>
 
-                    <button type="button" class="sns-toggle-btn" id="snsToggle" aria-haspopup="dialog" aria-controls="snsModal">
+                    <button type="button" class="glass-btn sns-toggle-btn" id="snsToggle" aria-haspopup="dialog" aria-controls="snsModal">
                         SNS
                     </button>
 
@@ -583,8 +675,8 @@
             </div>
         </div>
 
-        <div style="width: 100%; max-width: 960px; margin: 30px auto 0 auto; text-align: center; clear: both;">
-            <img src="https://yt3.ggpht.com/KWG8DL0gipVmBzYEsyCCJ7BdEiV2dg5l8_qMT734xQCdgkrlyIFPlY6qTsjj66pczRcOGg-bHgPB=s1600-rw-nd-v1" alt="The administrator is making corrections." style="max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+        <div class="bottom-banner">
+            <img src="https://yt3.ggpht.com/KWG8DL0gipVmBzYEsyCCJ7BdEiV2dg5l8_qMT734xQCdgkrlyIFPlY6qTsjj66pczRcOGg-bHgPB=s1600-rw-nd-v1" alt="The administrator is making corrections.">
         </div>
     </div>
 
@@ -607,190 +699,3 @@
                 X (Twitter)
             </a>
             <a href="https://discord.gg/b3TrZYJD6y" target="_blank" rel="noopener noreferrer" class="sns-link">
-                <span class="sns-tag">DC</span>
-                Discord
-            </a>
-        </div>
-    </div>
-
-    <!-- ログインポップアップ -->
-    <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" aria-hidden="true">
-        <div class="modal-box">
-            <button type="button" class="modal-close" id="loginClose" aria-label="閉じる">×</button>
-            <div class="modal-title" id="loginModalTitle">ログイン</div>
-
-            <a href="/api/auth/discord/start" class="login-btn discord">Discordでログイン</a>
-            <a href="/api/auth/google/start" class="login-btn google">Googleでログイン</a>
-
-            <div class="auth-divider">またはメールアドレスで</div>
-
-            <form id="loginForm" class="auth-form is-active">
-                <input type="email" name="email" placeholder="メールアドレス" required>
-                <input type="password" name="password" placeholder="パスワード" required>
-                <button type="submit">ログイン</button>
-            </form>
-
-            <form id="registerForm" class="auth-form">
-                <input type="text" name="name" placeholder="表示名">
-                <input type="email" name="email" placeholder="メールアドレス" required>
-                <input type="password" name="password" placeholder="パスワード（8文字以上）" required>
-                <button type="submit">新規登録</button>
-            </form>
-
-            <button type="button" class="auth-switch" id="authSwitch">新規登録はこちら</button>
-            <div class="auth-error" id="authError"></div>
-        </div>
-    </div>
-
-    <script>
-        // reCAPTCHA成功時に呼ばれる（グローバルに置く必要あり）
-        function onRecaptchaSuccess() {
-            document.getElementById('gate').classList.add('is-hidden');
-            document.body.classList.remove('locked');
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            // iframeの高さ自動調整
-            const iframe = document.getElementById('auto-iframe');
-            iframe.addEventListener('load', () => {
-                try {
-                    const height = iframe.contentWindow.document.documentElement.scrollHeight;
-                    iframe.style.height = height + 'px';
-                } catch (e) {
-                    console.log("自動調整に失敗しました。デフォルトの高さで表示します。");
-                    iframe.style.height = "800px";
-                    iframe.setAttribute('scrolling', 'auto');
-                }
-            });
-
-            // ---- SNSポップアップ ----
-            const snsToggle = document.getElementById('snsToggle');
-            const snsModal = document.getElementById('snsModal');
-            const snsClose = document.getElementById('snsClose');
-
-            function openSns() {
-                snsModal.classList.add('is-open');
-                snsModal.setAttribute('aria-hidden', 'false');
-                snsClose.focus();
-            }
-
-            function closeSns() {
-                snsModal.classList.remove('is-open');
-                snsModal.setAttribute('aria-hidden', 'true');
-                snsToggle.focus();
-            }
-
-            snsToggle.addEventListener('click', openSns);
-            snsClose.addEventListener('click', closeSns);
-            snsModal.addEventListener('click', (e) => {
-                if (e.target === snsModal) closeSns();
-            });
-
-            // ---- ログインポップアップ ----
-            const loginModal = document.getElementById('loginModal');
-            const loginClose = document.getElementById('loginClose');
-            const loginForm = document.getElementById('loginForm');
-            const registerForm = document.getElementById('registerForm');
-            const authSwitch = document.getElementById('authSwitch');
-            const authError = document.getElementById('authError');
-
-            function openLogin() {
-                authError.textContent = '';
-                loginModal.classList.add('is-open');
-                loginModal.setAttribute('aria-hidden', 'false');
-            }
-
-            function closeLogin() {
-                loginModal.classList.remove('is-open');
-                loginModal.setAttribute('aria-hidden', 'true');
-            }
-
-            loginClose.addEventListener('click', closeLogin);
-            loginModal.addEventListener('click', (e) => {
-                if (e.target === loginModal) closeLogin();
-            });
-
-            // ログイン ↔ 新規登録の切り替え
-            authSwitch.addEventListener('click', () => {
-                const isLogin = loginForm.classList.contains('is-active');
-                loginForm.classList.toggle('is-active', !isLogin);
-                registerForm.classList.toggle('is-active', isLogin);
-                authSwitch.textContent = isLogin ? 'ログインはこちら' : '新規登録はこちら';
-                authError.textContent = '';
-            });
-
-            // Escキーで両方閉じる
-            document.addEventListener('keydown', (e) => {
-                if (e.key !== 'Escape') return;
-                if (snsModal.classList.contains('is-open')) closeSns();
-                if (loginModal.classList.contains('is-open')) closeLogin();
-            });
-
-            // ---- メールログイン・新規登録 ----
-            async function postJson(url, data) {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data),
-                });
-                let body = {};
-                try { body = await res.json(); } catch (e) {}
-                return { ok: res.ok, body };
-            }
-
-            loginForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const { ok, body } = await postJson('/api/auth/login', Object.fromEntries(new FormData(loginForm)));
-                if (ok) location.reload();
-                else authError.textContent = body.error || 'ログインに失敗しました';
-            });
-
-            registerForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const { ok, body } = await postJson('/api/auth/register', Object.fromEntries(new FormData(registerForm)));
-                if (ok) location.reload();
-                else authError.textContent = body.error || '登録に失敗しました';
-            });
-
-            // ---- 右上のボタン表示（ログイン状態で切り替え） ----
-            const authArea = document.getElementById('authArea');
-
-            function renderAuth(user) {
-                authArea.textContent = '';
-
-                if (user) {
-                    const name = document.createElement('span');
-                    name.className = 'auth-name';
-                    name.textContent = user.name + ' さん';
-
-                    const logout = document.createElement('button');
-                    logout.type = 'button';
-                    logout.className = 'auth-btn ghost';
-                    logout.textContent = 'ログアウト';
-                    logout.addEventListener('click', async () => {
-                        await fetch('/api/auth/logout', { method: 'POST' });
-                        location.reload();
-                    });
-
-                    authArea.append(name, logout);
-                } else {
-                    const login = document.createElement('button');
-                    login.type = 'button';
-                    login.className = 'auth-btn';
-                    login.textContent = 'ログイン';
-                    login.addEventListener('click', openLogin);
-
-                    authArea.append(login);
-                }
-            }
-
-            // Functionsが未デプロイでも表示は崩れないように、失敗時はログアウト扱いにする
-            fetch('/api/auth/me')
-                .then((r) => (r.ok ? r.json() : { user: null }))
-                .catch(() => ({ user: null }))
-                .then(({ user }) => renderAuth(user));
-        });
-    </script>
-<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "48cde7f380b243e0964f308429e10249"}'></script><!-- Cloudflare Pages Analytics -->
-</body>
-</html>
